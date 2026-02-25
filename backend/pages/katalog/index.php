@@ -7,141 +7,177 @@ $result = mysqli_query($connect, $qkatalog) or die(mysqli_error($connect));
 ?>
 
 <style>
-/* LAYOUT UTAMA */
+/* Layout utama */
 .main-layout {
     display: flex;
     min-height: 100vh;
 }
 
-/* SIDEBAR */
+/* Sidebar */
 .sidebar-area {
-    width: 250px; /* lebar sidebar */
+    width: 250px;
     flex-shrink: 0;
     background: #fff;
     border-right: 1px solid #ddd;
 }
 
-/* CONTENT */
+/* Content */
 .content-area {
     flex: 1;
     padding: 20px;
     background: #f5f6fa;
-    overflow-x: auto;
 }
 
-/* TABLE RESPONSIVE */
-.table-responsive {
-    overflow-x: auto;
-}
-
-/* CARD */
+/* Card */
 .card {
-    background: #fff;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    padding: 20px;
+}
+
+/* Tabel */
+.table {
+    width: 100%;
+    border-collapse: collapse;
     border-radius: 8px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    overflow: hidden;
+    background-color: #fff;
+    color: #000;
+}
+
+.table th, .table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    vertical-align: middle;
+}
+
+/* Header tabel */
+.table th {
+    background-color: #000; /* hitam */
+    color: #fff; /* teks putih */
+    text-align: center;
+}
+
+/* Deskripsi dengan tombol aksi horizontal */
+.deskripsi-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.deskripsi-col {
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Tombol aksi horizontal di samping */
+.actions-col {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.actions-col .btn {
+    font-size: 0.85rem;
+    padding: 5px 12px;
+    border-radius: 5px;
+    border: none;
+    transition: transform 0.2s;
+    white-space: nowrap;
+}
+
+.actions-col .btn:hover {
+    transform: scale(1.05);
+}
+
+/* Warna tombol */
+.btn-success { background-color: #28a745; color: #fff; }
+.btn-warning { background-color: #ffc107; color: #000; }
+.btn-danger { background-color: #dc3545; color: #fff; }
+
+.btn-success:hover { background-color: #218838; }
+.btn-warning:hover { background-color: #e0a800; color: #000; }
+.btn-danger:hover { background-color: #c82333; }
+
+/* Gambar */
+.table td img {
+    border-radius: 8px;
+    object-fit: cover;
 }
 </style>
 
 <div class="main-layout">
 
-    <!-- SIDEBAR -->
+    <!-- Sidebar -->
     <div class="sidebar-area">
         <?php include '../../partials/sidebar.php'; ?>
     </div>
 
-    <!-- CONTENT -->
+    <!-- Content -->
     <div class="content-area">
-
         <div class="page-wrapper">
-            <div class="page-breadcrumb">
-                <div class="row align-items-center">
-                    <div class="col-md-6 col-8 align-self-center">
-                        <h3 class="page-title mb-0 p-0">Dashboard</h3>
-                        <nav>
-                            <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="#">Home</a></li>
-                                <li class="breadcrumb-item active">Dashboard</li>
-                            </ol>
-                        </nav>
-                    </div>
-                </div>
+            <div class="page-breadcrumb mb-3">
+                <h3 class="page-title">Dashboard</h3>
             </div>
 
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-sm-12">
-
-                        <div class="card">
-                            <div class="card-body">
-                                <h4 class="card-title">Katalog</h4>
-                                <a href="./create.php" class="btn btn-success rounded-circle p-2">Tambah</a>
-                                <div class="table-responsive">
-                                    <table class="table user-table no-wrap">
-                                        <thead>
-                                            <tr>
-                                                <th class="text-center">No</th>
-                                                <th class="text-center">Nama</th>
-                                                <th class="text-center">Tanggal</th>
-                                                <th class="text-center">Deskripsi</th>
-                                                <th class="text-center">Gambar</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                <?php
-                                $no = 1;
-                                $maxLength = 100; // batas karakter deskripsi
-                                while ($item = $result->fetch_object()):
-                                    // limit deskripsi
-                                    $deskripsi = $item->deskripsi;
-                                    if (strlen($deskripsi) > $maxLength) {
-                                        $deskripsi = substr($deskripsi, 0, $maxLength) . '...';
-                                    }
-                                ?>
-                                    <tr>
-                                        <td class="text-center"><?= $no ?></td>
-                                        <td class="text-center"><?= $item->nama ?></td>
-                                        <td class="text-center"><?= $item->tanggal ?></td>
-                                         <td class="text-center"><?= $item->deskripsi ?></td>
-                                         <td class="text-center">
-                                            <img src="../../../storages/katalog/<?= $item->image ?>" alt="Gambar" width="100" height="100">
-                                        </td>
-                                       <td class="text-center">
-    <a href="./detail.php?id=<?= $item->id ?>" 
-       class="btn btn-success btn-sm me-1" title="Detail">
-        <i class="ti ti-eye"></i> Detail
-    </a>
-
-    <a href="./edit.php?id=<?= $item->id ?>" 
-       class="btn btn-warning btn-sm me-1" title="Edit">
-        <i class="ti ti-edit"></i> Edit
-    </a>
-
-    <a href="../../actions/katalog/destroy.php?id=<?= $item->id ?>" 
-       class="btn btn-danger btn-sm"
-       onclick="return confirm('Apakah anda yakin ingin menghapus data ini?')" 
-       title="Hapus">
-        <i class="ti ti-trash"></i> Hapus
-    </a>
-</td>
-
-                                    </tr>
-                                <?php
-                                    $no++;
-                                endwhile;
-                                ?>
-                            </tbody>
-                                    </table>
-                                </div>
-
-                            </div>
-                        </div>
-
-                    </div>
+            <div class="card">
+                <h4 class="card-title mb-3">Katalog</h4>
+                <a href="./create.php" class="btn btn-success mb-3">Tambah</a>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama</th>
+                                <th>Tanggal</th>
+                                <th>Deskripsi</th>
+                                <th>Gambar</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <?php
+                        $no = 1;
+                        $maxLength = 100; // limit deskripsi
+                        while ($item = $result->fetch_object()):
+                            $deskripsi = $item->deskripsi;
+                            if (strlen($deskripsi) > $maxLength) {
+                                $deskripsi = substr($deskripsi, 0, $maxLength) . '...';
+                            }
+                        ?>
+                            <tr>
+                                <td class="text-center"><?= $no ?></td>
+                                <td><?= htmlspecialchars($item->nama) ?></td>
+                                <td><?= htmlspecialchars($item->tanggal) ?></td>
+                                <td>
+                                    <div class="deskripsi-wrapper">
+                                        <span class="deskripsi-col"><?= htmlspecialchars($deskripsi) ?></span>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <img src="../../../storages/katalog/<?= $item->image ?>" width="100" height="100" alt="Gambar">
+                                </td>
+                                <td class="text-center">
+                                 <div class="actions-col">
+                                            <a href="./detail.php?id=<?= $item->id ?>" class="btn btn-success btn-sm">Detail</a>
+                                            <a href="./edit.php?id=<?= $item->id ?>" class="btn btn-warning btn-sm">Edit</a>
+                                            <a href="../../actions/profile/destroy.php?id=<?= $item->id ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin hapus?')">Hapus</a>
+                                        </div>
+                                    </td>
+                            </tr>
+                        <?php
+                        $no++;
+                        endwhile;
+                        ?>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
         </div>
-
     </div>
 </div>
 

@@ -2,32 +2,21 @@
 include '../../partials/header.php';
 include '../../partials/navbar.php'; 
 
-// $createTable = "CREATE TABLE IF NOT EXISTS social_media (
-//     id INT AUTO_INCREMENT PRIMARY KEY,
-//     link VARCHAR(255) NOT NULL,
-//     image VARCHAR(255) NOT NULL,
-//     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-// )";
-// mysqli_query($connect, $createTable);
-
-// /* ===============================
-//    AMBIL DATA
-// ================================ */
 $qsocial_media = "SELECT * FROM social_media ORDER BY id DESC";
 $result = mysqli_query($connect, $qsocial_media);
-
 if (!$result) {
     die("Query error: " . mysqli_error($connect));
 }
 ?>
 
 <style>
-/* LAYOUT */
+/* Layout utama */
 .main-layout {
     display: flex;
     min-height: 100vh;
 }
 
+/* Sidebar */
 .sidebar-area {
     width: 250px;
     flex-shrink: 0;
@@ -35,129 +24,167 @@ if (!$result) {
     border-right: 1px solid #ddd;
 }
 
+/* Content */
 .content-area {
     flex: 1;
     padding: 20px;
     background: #f5f6fa;
-    overflow-x: auto;
 }
 
-/* CARD */
+/* Card */
 .card {
-    background: #fff;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    padding: 20px;
+}
+
+/* Tabel */
+.table {
+    width: 100%;
+    border-collapse: collapse;
     border-radius: 8px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    overflow: hidden;
+    background-color: #fff;
+    color: #000;
+}
+
+.table th, .table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    vertical-align: middle;
+}
+
+/* Header tabel hitam seperti katalog */
+.table th {
+    background-color: #000;
+    color: #fff;
+    text-align: center;
+}
+
+/* Deskripsi/link dengan tombol aksi horizontal */
+.link-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.link-col {
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Tombol aksi horizontal */
+.actions-col {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.actions-col .btn {
+    font-size: 0.85rem;
+    padding: 5px 12px;
+    border-radius: 5px;
     border: none;
+    transition: transform 0.2s;
+    white-space: nowrap;
 }
 
-/* TABLE */
-.table-responsive {
-    overflow-x: auto;
+.actions-col .btn:hover {
+    transform: scale(1.05);
 }
 
-.table img {
+/* Warna tombol */
+.btn-success { background-color: #28a745; color: #fff; }
+.btn-warning { background-color: #ffc107; color: #000; }
+.btn-danger { background-color: #dc3545; color: #fff; }
+
+.btn-success:hover { background-color: #218838; }
+.btn-warning:hover { background-color: #e0a800; color: #000; }
+.btn-danger:hover { background-color: #c82333; }
+
+/* Icon Social Media */
+.table td img {
+    border-radius: 8px;
     object-fit: cover;
-    border-radius: 6px;
-}
-
-/* RESPONSIVE */
-@media (max-width: 768px) {
-    .main-layout {
-        flex-direction: column;
-    }
-    .sidebar-area {
-        width: 100%;
-    }
+    width: 80px;
+    height: 80px;
 }
 </style>
 
 <div class="main-layout">
 
-    <!-- SIDEBAR -->
+    <!-- Sidebar -->
     <div class="sidebar-area">
         <?php include '../../partials/sidebar.php'; ?>
     </div>
 
-    <!-- CONTENT -->
+    <!-- Content -->
     <div class="content-area">
-
         <div class="page-wrapper">
-
-            <!-- Breadcrumb -->
             <div class="page-breadcrumb mb-3">
                 <h3 class="page-title">Data Social Media</h3>
             </div>
 
-            <!-- Content -->
-            <div class="container-fluid p-0">
-                <div class="card">
-                    <div class="card-body">
+            <div class="card">
+                <a href="create.php" class="btn btn-success mb-3">
+                    + Tambah Social Media
+                </a>
 
-                        <a href="create.php" class="btn btn-primary mb-3">
-                            + Tambah Social Media
-                        </a>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th width="50">No</th>
+                                <th width="100">Icon</th>
+                                <th>Link</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <?php
+                        $no = 1;
+                        if ($result->num_rows > 0):
+                            while ($item = $result->fetch_object()):
+                        ?>
+                            <tr>
+                                <td class="text-center"><?= $no ?></td>
 
-                        <div class="table-responsive">
-                            <table class="table table-bordered text-center align-middle">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th width="50">No</th>
-                                        <th width="120">Icon</th>
-                                        <th>Link</th>
-                                        <th width="180">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                <?php
-                                $no = 1;
-                                if ($result->num_rows > 0):
-                                    while ($item = $result->fetch_object()):
-                                ?>
-                                    <tr>
-                                        <td><?= $no ?></td>
+                                <td class="text-center">
+                                    <img src="../../../storages/social_media/<?= $item->image ?>" alt="Icon">
+                                </td>
 
-                                        <td class="text-center">
-                                            <img src="../../../storages/social_media/<?= $item->image ?>" alt="Gambar" width="100" height="100">
-                                        </td>
-
-                                        <td>
-                                            <a href="<?= $item->link ?>" target="_blank">
-                                                <?= $item->link ?>
-                                            </a>
-                                        </td>
-
-                                        <td>
-                                            <a href="./edit.php?id=<?= $item->id ?>" 
-                                               class="btn btn-warning btn-sm">
-                                               Edit
-                                            </a>
-
-                                            <a href="../../actions/social_media/destroy.php?id=<?= $item->id ?>" 
-                                               class="btn btn-danger btn-sm"
-                                               onclick="return confirm('Yakin hapus data?')">
-                                               Hapus
-                                            </a>
-                                        </td>
-                                    </tr>
-                                <?php
-                                        $no++;
-                                    endwhile;
-                                else:
-                                ?>
-                                    <tr>
-                                        <td colspan="4">Belum ada data social media</td>
-                                    </tr>
-                                <?php endif; ?>
-                                </tbody>
-                            </table>
-                        </div>
-
-                    </div>
+                                <td>
+                                    <div class="link-wrapper">
+                                        <span class="link-col">
+                                            <a href="<?= $item->link ?>" target="_blank"><?= $item->link ?></a>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                 <div class="actions-col">
+                                            <a href="./edit.php?id=<?= $item->id ?>" class="btn btn-warning btn-sm">Edit</a>
+                                            <a href="../../actions/profile/destroy.php?id=<?= $item->id ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin hapus?')">Hapus</a>
+                                        </div>
+                                    </td>
+                            </tr>
+                        <?php
+                                $no++;
+                            endwhile;
+                        else:
+                        ?>
+                            <tr>
+                                <td colspan="3" class="text-center">Belum ada data social media</td>
+                            </tr>
+                        <?php endif; ?>
+                        </tbody>
+                    </table>
                 </div>
+
             </div>
-
         </div>
-
     </div>
 </div>
 
